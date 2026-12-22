@@ -1,0 +1,107 @@
+import {evaluate, validate} from "./inference.mjs";
+import {mode} from "./runtime.mjs";
+
+const $ = id => document.getElementById(id);
+const icons = {
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ chart:'<path d="M3 3v18h18M7 16v-4m5 4V8m5 8V4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
+ shield:'<path d="m12 3 8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6l8-3Zm-3 9 2 2 4-4"/>',
+ flask:'<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M7 15h10"/>',
+ moon:'<path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+ wand:'<path d="m4 20 12-12 4 4L8 24M4 4v4m-2-2h4m13-3v4m-2-2h4M8 13l4 4"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+ sliders:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--card)"/><circle cx="15" cy="17" r="3" fill="var(--card)"/>',
+ clipboard:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="var(--card)"/><path d="M9 12h6m-6 4h6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+ wallet:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18m-4 5h2"/>',
+ reset:'<path d="M3 12a9 9 0 1 1 3 6M3 4v8h8"/>',
+ play:'<path d="m8 5 12 7-12 7V5Z"/>',
+ activity:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+ scan:'<path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H5a1 1 0 0 1-1-1v-4M7 12h10"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>',
+ trash:'<path d="M3 6h18M8 6V3h8v3m3 0-1 15H6L5 6m5 4v7m4-7v7"/>',
+};
+function renderIcons(root=document){root.querySelectorAll("[data-icon]").forEach(el=>{const path=icons[el.dataset.icon];if(path)el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>'})}
+const emptyResult=$("result-body").innerHTML;
+const form=$("application-form");
+const numKeys=["ApplicantIncome","CoapplicantIncome","LoanAmount","Loan_Amount_Term","Credit_History"];
+const initial={Gender:"Male",Married:"Yes",Dependents:"0",Education:"Graduate",Self_Employed:"No",Property_Area:"Urban",ApplicantIncome:5500,CoapplicantIncome:1500,LoanAmount:150,Loan_Amount_Term:360,Credit_History:1};
+const sample2={...initial,Gender:"Female",Married:"No",Dependents:"2",Self_Employed:"Yes",Property_Area:"Rural",ApplicantIncome:3600,CoapplicantIncome:0,LoanAmount:120,Credit_History:0};
+let sampleIdx=0, model=null, history=[], requestSequence=0;
+const number=n=>Number.isFinite(n)?n.toLocaleString("en-IN",{maximumFractionDigits:2}):"—";
+const pct=n=>(n*100).toFixed(2)+"%";
+const sign=n=>(n>=0?"+":"")+n.toFixed(4);
+const getRow=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,numKeys.includes(k)?(v.trim()===""?NaN:Number(v)):v]));
+function summary(){const v=getRow();$("summary-income").innerHTML=number(v.ApplicantIncome+v.CoapplicantIncome)+" <small>/ mo</small>";$("summary-loan").innerHTML=number(v.LoanAmount)+" <small>× 1,000</small>";$("summary-term").innerHTML=number(v.Loan_Amount_Term/12)+" <small>years</small>"}
+function clearResult(){requestSequence++;$("result-body").innerHTML=emptyResult;renderIcons($("result-body"));$("form-error").hidden=true;$("predict-button").disabled=!model}
+function setValues(values){for(const [k,v] of Object.entries(values))form.elements[k].value=String(v);clearResult();summary()}
+form.addEventListener("input",()=>{clearResult();summary()});
+$("sample-button").addEventListener("click",()=>{sampleIdx=(sampleIdx+1)%2;setValues(sampleIdx?sample2:initial)});
+$("reset-button").addEventListener("click",()=>{sampleIdx=0;setValues(initial)});
+$("theme-toggle").addEventListener("click",()=>{const dark=document.body.classList.toggle("dark");$("theme-toggle").querySelector("[data-icon]").dataset.icon=dark?"sun":"moon";renderIcons($("theme-toggle"));$("theme-toggle").setAttribute("aria-pressed",String(dark))});
+const views={assessment:"Assessment",insights:"Model insights",history:"Session history"};
+function navigate(){const v=location.hash.slice(1);const view=Object.hasOwn(views,v)?v:"assessment";for(const key of Object.keys(views))$(key).hidden=key!==view;document.querySelectorAll("[data-view]").forEach(a=>{const active=a.dataset.view===view;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});$("breadcrumb").textContent=views[view];window.scrollTo({top:0,behavior:"instant"})}
+window.addEventListener("hashchange",navigate);
+
+function renderResult(result){
+  const yes=result.label==="Y", margin=result.margin;
+  const scale=Math.max(1.5,Math.abs(margin)*1.15);
+  const position=50+50*margin/scale;
+  $("result-body").innerHTML='<div class="result-content"><div class="result-hero '+(yes?"":"negative")+'"><span class="result-status-icon" data-icon="'+(yes?"check":"alert")+'"></span><span class="result-label">PREDICTED CLASS '+result.label+'</span><h3>'+(yes?"Positive classification":"Negative classification")+'</h3><p>'+(yes?"Model predicts historical label Y.":"Model predicts historical label N.")+'</p></div><div><div class="margin-heading"><span>Signed decision margin</span><strong>'+sign(margin)+'</strong></div><div class="margin-track" aria-label="Signed margin '+sign(margin)+'"><span></span><span></span><i class="margin-pin" style="left:'+position+'%"></i></div><div class="margin-axis"><span>−'+scale.toFixed(1)+' (N)</span><span>0</span><span>+'+scale.toFixed(1)+' (Y)</span></div><p class="margin-caption">Zero is the classification boundary. Margin is a raw decision score, not a probability.</p></div></div>';
+  renderIcons($("result-body"));
+}
+function renderHistory(){
+  $("history-count").textContent=history.length;
+  $("clear-history").disabled=history.length===0;
+  if(!history.length){$("history-list").innerHTML='<div class="history-empty"><span data-icon="clock"></span><h3>No evaluations yet</h3><p>Evaluate a scenario to start a temporary history.</p></div>';renderIcons($("history-list"));return}
+  $("history-list").innerHTML='<table class="history-table"><thead><tr><th scope="col">Evaluated at</th><th scope="col">Loan (× 1,000)</th><th scope="col">Term</th><th scope="col">Model class</th><th scope="col">Margin</th></tr></thead><tbody>'+history.map(x=>'<tr><td>'+x.time+'</td><td>'+number(x.loan)+'</td><td>'+number(x.term)+' mo</td><td><span class="class-pill '+(x.label==="Y"?"":"negative")+'">'+x.label+' · '+(x.label==="Y"?"Positive":"Negative")+'</span></td><td>'+sign(x.margin)+'</td></tr>').join("")+'</tbody></table>';
+}
+$("clear-history").addEventListener("click",()=>{history=[];renderHistory()});
+form.addEventListener("submit",async e=>{
+ e.preventDefault();if(!model)return;
+ const row=getRow(),sequence=++requestSequence;
+ $("form-error").hidden=true;
+ $("predict-button").disabled=true;
+ try{
+  validate(row,model);
+  let result;
+  if(mode==="api"){
+    const res=await fetch("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(row)});
+    if(!res.ok)throw new Error("Server rejected the scenario. Please check the form values.");
+    result=await res.json();
+  }else result=evaluate(row,model);
+  if(sequence!==requestSequence)return;
+  renderResult(result);
+  history.unshift({time:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}),loan:row.LoanAmount,term:row.Loan_Amount_Term,label:result.label,margin:result.margin});
+  if(history.length>50)history.pop();
+  renderHistory();
+  if(matchMedia("(max-width: 920px)").matches)$("result-body").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(err){if(sequence===requestSequence){$("form-error").textContent=err.message||"Prediction failed. Please try again.";$("form-error").hidden=false}}
+ finally {if(sequence===requestSequence)$("predict-button").disabled=false}
+});
+function renderInsights(m){
+ $("metric-accuracy").textContent=pct(m.accuracy);$("metric-train").textContent=number(m.trainRows);
+ $("insight-metrics").innerHTML=[["Accuracy",m.accuracy,"123 test samples","target"],["Balanced accuracy",m.balancedAccuracy,"Both classes equally weighted","sliders"],["Precision (Y)",m.precision,"Positive predictions","check"],["Recall (Y)",m.recall,"Actual positive samples","activity"]].map(([title,value,note,icon])=>'<article class="metric-card"><div class="metric-title"><span>'+title+'</span><span class="metric-icon" data-icon="'+icon+'"></span></div><div class="metric-value">'+pct(value)+'</div><p>'+note+'</p></article>').join("");
+ $("accuracy-chart").innerHTML=[["Baseline SVC · test",m.baselineAccuracy,"baseline"],["Tuned SVC · 5-fold CV",m.cvAccuracy,"cv"],["Tuned SVC · test",m.accuracy,"test"]].map(([label,val,cls])=>'<div><div class="bar-label"><span>'+label+'</span><strong>'+pct(val)+'</strong></div><div class="bar-track"><div class="bar-fill '+cls+'" style="width:'+(val*100)+'%"></div></div></div>').join("");
+ const cm=m.confusionMatrix;
+ $("confusion").innerHTML='<div class="matrix"><span></span><span class="matrix-header">Predicted N</span><span class="matrix-header">Predicted Y</span><span class="matrix-header">Actual N</span><div class="matrix-cell correct"><strong>'+cm[0][0]+'</strong><small>True negative</small></div><div class="matrix-cell incorrect"><strong>'+cm[0][1]+'</strong><small>False positive</small></div><span class="matrix-header">Actual Y</span><div class="matrix-cell incorrect"><strong>'+cm[1][0]+'</strong><small>False negative</small></div><div class="matrix-cell correct"><strong>'+cm[1][1]+'</strong><small>True positive</small></div></div>';
+ renderIcons();
+}
+async function init(){
+ renderIcons();navigate();renderHistory();summary();
+ $("runtime-info").textContent=mode==="api"?"FastAPI inference · no application data stored":"Browser-local inference · no application inputs submitted";
+ try{
+  const res=await fetch(mode==="api"?"/api/metadata":"/model.json");
+  if(!res.ok)throw Error("Model unavailable");
+  model=await res.json();renderInsights(model.metrics);
+  $("model-status").textContent="Model loaded";
+  $("predict-button").disabled=false;
+ }catch(err){$("model-status").textContent="Model unavailable";document.querySelector(".status-dot").style.background="#ff9567";$("form-error").textContent="The model could not be loaded. Please refresh and try again.";$("form-error").hidden=false}
+}
+init();
