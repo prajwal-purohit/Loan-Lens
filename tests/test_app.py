@@ -49,8 +49,19 @@ class TestLoanLens(unittest.TestCase):
             with self.subTest(updates=updates):
                 self.assertEqual(self.client.post("/api/predict",json={**SAMPLE,**updates}).status_code,422)
 
+    def test_clean_routes(self):
+        for path in ("/prediction", "/insights", "/history", "/assessment"):
+            with self.subTest(path=path):
+                r=self.client.get(path)
+                self.assertEqual(r.status_code,200)
+                self.assertIn("text/html",r.headers["content-type"])
+                self.assertIn('href="/prediction"',r.text)
+                self.assertIn('href="/insights"',r.text)
+                self.assertIn('href="/history"',r.text)
+                self.assertNotIn('href="#insights"',r.text)
+
     def test_web_assets(self):
-        for path in ["/","/styles.css","/app.mjs","/inference.mjs","/runtime.mjs"]:
+        for path in ["/","/prediction","/assessment","/insights","/history","/styles.css","/app.mjs","/inference.mjs","/runtime.mjs"]:
             self.assertEqual(self.client.get(path).status_code,200)
 
 if __name__ == "__main__":

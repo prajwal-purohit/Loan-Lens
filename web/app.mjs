@@ -73,13 +73,31 @@ applyTheme();requestAnimationFrame(()=>document.body.classList.add("theme-ready"
 systemTheme.addEventListener("change",()=>{if(!chosenTheme)applyTheme()});
 $("theme-toggle").addEventListener("click",()=>{chosenTheme=document.body.classList.contains("dark")?"light":"dark";try{localStorage.setItem("loanlens-theme",chosenTheme)}catch{}applyTheme()});
 const views={assessment:"Prediction",insights:"Model details",history:"Session history"};
+const routes={assessment:"/prediction",insights:"/insights",history:"/history"};
+const paths={"/":"assessment","/prediction":"assessment","/assessment":"assessment","/insights":"insights","/history":"history"};
 function navigate(){
- const v=location.hash.slice(1),view=Object.hasOwn(views,v)?v:"assessment";
+ const url=new URL(location.href);
+ const legacy=url.hash.slice(1), path=url.pathname.replace(/\/$/,"")||"/";
+ const view=Object.hasOwn(views,legacy)?legacy:(paths[path]||"assessment");
+ // Canonicalize old hash URLs and remove tracking parameters, retaining unrelated query parameters.
+ for(const key of [...url.searchParams.keys()])if(key.toLowerCase().startsWith("utm_"))url.searchParams.delete(key);
+ url.pathname=routes[view];url.hash="";
+ if(url.href!==location.href)window.history.replaceState(null,"",url.pathname+url.search);
  for(const key of Object.keys(views)){const el=$(key);el.hidden=key!==view;el.classList.remove("view-enter")}
  requestAnimationFrame(()=>{if(!$(view).hidden)$(view).classList.add("view-enter")});
  document.querySelectorAll("[data-view]").forEach(a=>{const active=a.dataset.view===view;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- $("breadcrumb").textContent=views[view];window.scrollTo({top:0,behavior:"instant"});
+ $("breadcrumb").textContent=views[view];document.title="LoanLens — "+views[view];window.scrollTo({top:0,behavior:"instant"});
 }
+document.addEventListener("click",event=>{
+ const a=event.target.closest("a[href]");
+ if(!a||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||a.target||a.hasAttribute("download"))return;
+ const url=new URL(a.href,location.href);
+ if(url.origin!==location.origin||!Object.hasOwn(paths,url.pathname))return;
+ event.preventDefault();
+ if(url.pathname!==location.pathname||location.search||location.hash)window.history.pushState(null,"",url.pathname);
+ navigate();
+});
+window.addEventListener("popstate",navigate);
 window.addEventListener("hashchange",navigate);
 
 function renderResult(result){

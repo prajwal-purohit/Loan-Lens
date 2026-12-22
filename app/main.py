@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .inference import MODEL, evaluate
 
@@ -51,4 +52,14 @@ def public_model():
 def predict(application: Application):
     return evaluate(application.model_dump())
 
-app.mount("/",StaticFiles(directory=Path(__file__).resolve().parents[1]/"web",html=True),name="web")
+WEB_DIR = Path(__file__).resolve().parents[1] / "web"
+
+# Explicit routes make tabs independently shareable and refresh-safe.
+@app.get("/prediction", include_in_schema=False)
+@app.get("/assessment", include_in_schema=False)
+@app.get("/insights", include_in_schema=False)
+@app.get("/history", include_in_schema=False)
+def workspace():
+    return FileResponse(WEB_DIR / "index.html", media_type="text/html")
+
+app.mount("/",StaticFiles(directory=WEB_DIR,html=True),name="web")

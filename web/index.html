@@ -21,15 +21,15 @@
 <body>
   <div class="shell">
     <aside class="sidebar" aria-label="Main navigation">
-      <a class="brand" href="#assessment" aria-label="LoanLens home">
+      <a class="brand" href="/prediction" aria-label="LoanLens home">
         <span class="logo"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9 24V12l9-5 9 5v12l-9 5-9-5Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 9 5 9-5M18 17v12M13.5 9.5l9 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
         <span><strong>Loan<span>Lens</span></strong><small>Loan simulator</small></span>
       </a>
       <div class="nav-section">Workspace</div>
       <nav aria-label="Workspace tabs">
-        <a class="nav-item active" data-view="assessment" href="#assessment"><span class="nav-icon" data-icon="grid"></span>Prediction</a>
-        <a class="nav-item" data-view="insights" href="#insights"><span class="nav-icon" data-icon="chart"></span>Model details</a>
-        <a class="nav-item" data-view="history" href="#history"><span class="nav-icon" data-icon="clock"></span>Session history<span id="history-count" class="nav-count">0</span></a>
+        <a class="nav-item active" data-view="assessment" href="/prediction"><span class="nav-icon" data-icon="grid"></span>Prediction</a>
+        <a class="nav-item" data-view="insights" href="/insights"><span class="nav-icon" data-icon="chart"></span>Model details</a>
+        <a class="nav-item" data-view="history" href="/history"><span class="nav-icon" data-icon="clock"></span>Session history<span id="history-count" class="nav-count">0</span></a>
       </nav>
       <div class="sidebar-bottom">
         <div class="model-card">
@@ -41,7 +41,7 @@
     </aside>
     <main>
       <header class="topbar">
-        <a class="mobile-brand" href="#assessment" aria-label="LoanLens home"><span class="mobile-mark"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9 24V12l9-5 9 5v12l-9 5-9-5Z M9 12l9 5 9-5M18 17v12" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Loan<span>Lens</span></a>
+        <a class="mobile-brand" href="/prediction" aria-label="LoanLens home"><span class="mobile-mark"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9 24V12l9-5 9 5v12l-9 5-9-5Z M9 12l9 5 9-5M18 17v12" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Loan<span>Lens</span></a>
         <div class="breadcrumb"><span>Workspace</span><span class="slash">/</span><strong id="breadcrumb">Prediction</strong></div>
         <div class="top-meta"><span class="demo-tag"><span data-icon="flask"></span> Research demo</span><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false" title="Switch color theme"><span data-icon="moon"></span></button></div>
       </header>
@@ -97,7 +97,7 @@
           </div>
         </section>
         <section id="insights" class="view" hidden>
-          <div class="page-heading"><div><h1>Model details</h1><p>Explore the algorithm, training data, evaluation metrics and limitations.</p></div><a class="secondary-button" href="#assessment"><span data-icon="arrow"></span> Back to prediction</a></div>
+          <div class="page-heading"><div><h1>Model details</h1><p>Explore the algorithm, training data, evaluation metrics and limitations.</p></div><a class="secondary-button" href="/prediction"><span data-icon="arrow"></span> Back to prediction</a></div>
           <article class="card model-overview">
             <div class="model-overview-head"><div class="card-title-icon" data-icon="layers"></div><div><h2>Logistic regression</h2><p>Regularized binary classification · research model v2.0</p></div></div>
             <div class="model-specs" id="model-specs" aria-live="polite">
@@ -121,6 +121,6 @@
       </div>
     </main>
   </div>
-  <script type="module" src="/app.mjs?v=5"></script>
+  <script type="module" src="/app.mjs?v=6"></script>
 </body>
 </html>
