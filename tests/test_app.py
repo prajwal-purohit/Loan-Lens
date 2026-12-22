@@ -16,15 +16,26 @@ class TestLoanLens(unittest.TestCase):
     def test_metadata(self):
         m=self.client.get("/api/metadata").json()
         self.assertEqual(m["metrics"]["testRows"],123)
-        self.assertAlmostEqual(m["metrics"]["accuracy"], 0.7642276422764228)
+        self.assertAlmostEqual(m["metrics"]["accuracy"], 0.7886178861788617)
         self.assertNotIn("supportVectors",m)
 
     def test_prediction(self):
         r=self.client.post("/api/predict", json=SAMPLE)
         self.assertEqual(r.status_code,200)
         self.assertEqual(r.json()["label"],"Y")
-        self.assertAlmostEqual(r.json()["margin"],1.0058654630184907,places=9)
+        self.assertAlmostEqual(r.json()["margin"],1.1842789832063794,places=9)
         self.assertIsNone(r.json()["probability"])
+
+    def test_browser_artifact(self):
+        m=self.client.get("/api/model").json()
+        self.assertEqual(m["format"],"loanlens-logistic-v2")
+        self.assertEqual(len(m["weights"]),16)
+        self.assertNotIn("Gender",m["features"])
+        self.assertNotIn("Married",m["features"])
+    def test_excluded_fields(self):
+        a=self.client.post("/api/predict",json=SAMPLE).json()
+        b=self.client.post("/api/predict",json={**SAMPLE,"Gender":"Female","Married":"No"}).json()
+        self.assertEqual(a,b)
 
     def test_negative_prediction(self):
         r=self.client.post("/api/predict", json={**SAMPLE,"Credit_History":0})

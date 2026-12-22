@@ -1,5 +1,5 @@
-import {evaluate, validate} from "./inference.mjs";
-import {mode} from "./runtime.mjs";
+import {evaluate, validate} from "./inference.mjs?v=5";
+import {mode} from "./runtime.mjs?v=5";
 
 const $ = id => document.getElementById(id);
 const icons = {
@@ -32,8 +32,8 @@ function renderIcons(root=document){root.querySelectorAll("[data-icon]").forEach
 const emptyResult=$("result-body").innerHTML;
 const form=$("application-form");
 const numKeys=["ApplicantIncome","CoapplicantIncome","LoanAmount","Loan_Amount_Term","Credit_History"];
-const initial={Gender:"Male",Married:"Yes",Dependents:"0",Education:"Graduate",Self_Employed:"No",Property_Area:"Urban",ApplicantIncome:5500,CoapplicantIncome:1500,LoanAmount:150,Loan_Amount_Term:360,Credit_History:1};
-const sample2={...initial,Gender:"Female",Married:"No",Dependents:"2",Self_Employed:"Yes",Property_Area:"Rural",ApplicantIncome:3600,CoapplicantIncome:0,LoanAmount:120,Credit_History:0};
+const initial={Dependents:"0",Education:"Graduate",Self_Employed:"No",Property_Area:"Urban",ApplicantIncome:5500,CoapplicantIncome:1500,LoanAmount:150,Loan_Amount_Term:360,Credit_History:1};
+const sample2={...initial,Dependents:"2",Self_Employed:"Yes",Property_Area:"Rural",ApplicantIncome:3600,CoapplicantIncome:0,LoanAmount:120,Credit_History:0};
 let sampleIdx=0, model=null, history=[], requestSequence=0;
 const number=n=>Number.isFinite(n)?n.toLocaleString("en-IN",{maximumFractionDigits:2}):"—";
 const pct=n=>(n*100).toFixed(2)+"%";
@@ -87,7 +87,7 @@ function renderResult(result){
   const scale=Math.max(1.5,Math.abs(margin)*1.15);
   const position=50+50*margin/scale;
   $("result-body").innerHTML='<div class="result-content"><div class="result-hero '+(yes?"":"negative")+'"><span class="result-status-icon" data-icon="'+(yes?"check":"alert")+'"></span><span class="result-label">SIMULATED OUTCOME</span><h3>'+plainLabel(result.label)+'</h3><p>'+(yes?"The model predicts an approval label.":"The model predicts a non-approval label.")+'</p></div><div class="plain-score"><div class="margin-heading"><span>Prediction score</span><strong>'+displayScore(margin)+'</strong></div><div class="margin-track" role="img" aria-label="Prediction score '+sign(margin)+', zero is the dividing point"><span></span><span></span><i class="margin-pin" style="left:'+position+'%"></i></div><div class="margin-axis"><span>Non-approval</span><span>0</span><span>Approval</span></div><p class="margin-caption">A positive score favors approval; a negative score favors non-approval. It is not a percentage chance of approval.</p></div></div>';
-  $("latest-technical").innerHTML='<div class="technical-rows"><div><span>Class label</span><strong>'+result.label+'</strong></div><div><span>Signed decision margin</span><strong>'+sign(margin)+'</strong></div><div><span>Calibrated probability</span><strong>Not available</strong></div></div><p class="help-text">Zero is the classifier boundary. The decision function is not a probability.</p>';
+  $("latest-technical").innerHTML='<div class="technical-rows"><div><span>Class label</span><strong>'+result.label+'</strong></div><div><span>Signed decision margin</span><strong>'+sign(margin)+'</strong></div><div><span>Calibrated probability</span><strong>Not available</strong></div></div><p class="help-text">Zero is the classifier boundary. The linear decision score is not a calibrated probability.</p>';
   renderIcons($("result-body"));
 }
 function renderHistory(){
@@ -122,20 +122,19 @@ form.addEventListener("submit",async e=>{
 function renderInsights(m){
  $("model-specs").innerHTML=[
   ["Data rows",number(m.rows)],["Training / test",number(m.trainRows)+" / "+number(m.testRows)],
-  ["Input / transformed features","11 / 16"],["Kernel",m.kernel],["Support vectors",number(m.supportVectors)],
-  ["C (regularization)",number(m.C)],["Gamma",m.gammaMode],["Validation","5-fold CV"]
+  ["Input / transformed features","9 / "+m.featureCount],["Algorithm",m.algorithm],["C (regularization)",number(m.C)],["Validation","5-fold CV"],["Input handling","Browser-local"],["Sensitive fields","Gender / marital status excluded"]
  ].map(([label,value])=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>').join("");
  $("insight-metrics").innerHTML=[["Accuracy",m.accuracy,"123 test samples","target"],["Balanced accuracy",m.balancedAccuracy,"Both classes equally weighted","sliders"],["Precision (Y)",m.precision,"Positive predictions","check"],["Recall (Y)",m.recall,"Actual positive samples","activity"],["F1 score (Y)",m.f1,"Harmonic mean of precision and recall","chart"]].map(([title,value,note,icon])=>'<article class="metric-card"><div class="metric-title"><span>'+title+'</span><span class="metric-icon" data-icon="'+icon+'"></span></div><div class="metric-value">'+pct(value)+'</div><p>'+note+'</p></article>').join("");
- $("accuracy-chart").innerHTML=[["Baseline SVC · test",m.baselineAccuracy,"baseline"],["Tuned SVC · 5-fold CV",m.cvAccuracy,"cv"],["Tuned SVC · test",m.accuracy,"test"]].map(([label,val,cls])=>'<div><div class="bar-label"><span>'+label+'</span><strong>'+pct(val)+'</strong></div><div class="bar-track"><div class="bar-fill '+cls+'" style="width:'+(val*100)+'%"></div></div></div>').join("");
+ $("accuracy-chart").innerHTML=[["Original SVM · test",m.previousAccuracy,"baseline"],["Logistic · 5-fold CV",m.cvAccuracy,"cv"],["Logistic · test",m.accuracy,"test"]].map(([label,val,cls])=>'<div><div class="bar-label"><span>'+label+'</span><strong>'+pct(val)+'</strong></div><div class="bar-track"><div class="bar-fill '+cls+'" style="width:'+(val*100)+'%"></div></div></div>').join("");
  const cm=m.confusionMatrix;
  $("confusion").innerHTML='<div class="matrix"><span></span><span class="matrix-header">Predicted N</span><span class="matrix-header">Predicted Y</span><span class="matrix-header">Actual N</span><div class="matrix-cell correct"><strong>'+cm[0][0]+'</strong><small>True negative</small></div><div class="matrix-cell incorrect"><strong>'+cm[0][1]+'</strong><small>False positive</small></div><span class="matrix-header">Actual Y</span><div class="matrix-cell incorrect"><strong>'+cm[1][0]+'</strong><small>False negative</small></div><div class="matrix-cell correct"><strong>'+cm[1][1]+'</strong><small>True positive</small></div></div>';
  renderIcons();
 }
 async function init(){
  renderIcons();navigate();renderHistory();summary();
- $("runtime-info").textContent=mode==="api"?"No application data stored":"No application inputs submitted";
+ $("runtime-info").textContent="Instant browser-local predictions · no application inputs submitted";
  try{
-  const res=await fetch(mode==="api"?"/api/metadata":"/model.json");
+  const res=await fetch("/api/model");
   if(!res.ok)throw Error("Model unavailable");
   model=await res.json();renderInsights(model.metrics);
   $("model-status").textContent="Ready to predict";

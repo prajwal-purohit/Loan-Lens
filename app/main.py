@@ -7,8 +7,8 @@ from .inference import MODEL, evaluate
 
 class Application(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    Gender: Literal["Male","Female"]
-    Married: Literal["Yes","No"]
+    Gender: Literal["Male","Female"] | None = None
+    Married: Literal["Yes","No"] | None = None
     Dependents: Literal["0","1","2","3","3+"]
     Education: Literal["Graduate","Not Graduate"]
     Self_Employed: Literal["Yes","No"]
@@ -31,7 +31,7 @@ class Prediction(BaseModel):
     model: str
     probability: None = None
 
-app = FastAPI(title="LoanLens Model API",version="1.0.0",description="Research-only inference of the supplied fitted SVM. Not a real lending decision.")
+app = FastAPI(title="LoanLens Model API",version="2.0.0",description="Research-only inference of the fitted logistic regression classifier. Not a real lending decision.")
 
 @app.get("/api/health")
 def health():
@@ -40,7 +40,12 @@ def health():
 @app.get("/api/metadata")
 def metadata():
     # No support vectors or private training rows are served by the API.
-    return {k:MODEL[k] for k in ("format","metrics","oneHot","scaled","ordinal","features")}
+    return {k:MODEL[k] for k in ("format","metrics","oneHot","scaled","features")}
+
+@app.get("/api/model")
+def public_model():
+    # Coefficients and aggregate preprocessing statistics only; no training records.
+    return MODEL
 
 @app.post("/api/predict",response_model=Prediction)
 def predict(application: Application):
