@@ -2,28 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="LoanLens is a research workspace for exploring a fitted SVM loan classification model.">
-  <meta name="theme-color" content="#0c1a2b">
+  <meta name="theme-color" content="#f4f5f8">
   <title>LoanLens — SVM Model Studio</title>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=2">
 </head>
 <body>
   <div class="shell">
     <aside class="sidebar" aria-label="Main navigation">
       <a class="brand" href="#assessment" aria-label="LoanLens home">
         <span class="logo"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9 24V12l9-5 9 5v12l-9 5-9-5Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 9 5 9-5M18 17v12M13.5 9.5l9 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-        <span><strong>Loan<span>Lens</span></strong><small>MODEL STUDIO</small></span>
+        <span><strong>Loan<span>Lens</span></strong><small>Model studio</small></span>
       </a>
-      <div class="nav-section">WORKSPACE</div>
-      <nav>
+      <div class="nav-section">Workspace</div>
+      <nav aria-label="Workspace tabs">
         <a class="nav-item active" data-view="assessment" href="#assessment"><span class="nav-icon" data-icon="grid"></span>Assessment</a>
         <a class="nav-item" data-view="insights" href="#insights"><span class="nav-icon" data-icon="chart"></span>Model insights</a>
         <a class="nav-item" data-view="history" href="#history"><span class="nav-icon" data-icon="clock"></span>Session history<span id="history-count" class="nav-count">0</span></a>
       </nav>
       <div class="sidebar-bottom">
         <div class="model-card">
-          <div class="small-label">ACTIVE MODEL</div>
+          <div class="small-label">Active model</div>
           <div class="model-name"><span class="model-symbol" data-icon="layers"></span><div><strong>Support Vector Machine</strong><small>RBF classifier · v1.0</small></div></div>
           <div class="status"><span class="status-dot"></span><span id="model-status">Loading model</span></div>
         </div>
@@ -32,14 +32,15 @@
     </aside>
     <main>
       <header class="topbar">
+        <a class="mobile-brand" href="#assessment" aria-label="LoanLens home"><span class="mobile-mark"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9 24V12l9-5 9 5v12l-9 5-9-5Z M9 12l9 5 9-5M18 17v12" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Loan<span>Lens</span></a>
         <div class="breadcrumb"><span>Workspace</span><span class="slash">/</span><strong id="breadcrumb">Assessment</strong></div>
-        <div class="top-meta"><span class="demo-tag"><span data-icon="flask"></span> Research demo</span><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span data-icon="moon"></span></button></div>
+        <div class="top-meta"><span class="demo-tag"><span data-icon="flask"></span> Research demo</span><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false" title="Switch color theme"><span data-icon="moon"></span></button></div>
       </header>
       <div class="main-content">
         <section id="assessment" class="view">
           <div class="page-heading">
-            <div><p class="eyebrow">LOAN CLASSIFICATION</p><h1>Assess a loan scenario.</h1><p>Explore your trained model with a simulated application.</p></div>
-            <button id="sample-button" class="secondary-button" type="button"><span data-icon="wand"></span> Load sample</button>
+            <div><h1>Loan assessment</h1><p>Explore the trained SVM with a simulated application.</p></div>
+            <button id="sample-button" class="secondary-button" type="button"><span data-icon="reset"></span> Load sample</button>
           </div>
           <div class="metric-grid">
             <article class="metric-card"><div class="metric-title"><span>Test accuracy</span><span class="metric-icon" data-icon="target"></span></div><div class="metric-value" id="metric-accuracy">—</div><p>Held-out test set</p></article>
@@ -52,12 +53,12 @@
               <div class="card-heading"><div class="card-title-icon" data-icon="clipboard"></div><div><h2>Application details</h2><p>Enter values in the original training dataset's units.</p></div></div>
               <div class="form-section"><h3><span data-icon="user"></span> Applicant profile</h3>
                 <div class="fields">
-                  <label>Gender<select name="Gender" required><option value="Male">Male</option><option value="Female">Female</option></select></label>
-                  <label>Marital status<select name="Married" required><option value="Yes">Married</option><option value="No">Not married</option></select></label>
-                  <label>Dependents<select name="Dependents" required><option>0</option><option>1</option><option>2</option><option value="3">3+</option></select></label>
-                  <label>Education<select name="Education" required><option>Graduate</option><option>Not Graduate</option></select></label>
-                  <label>Self-employed<select name="Self_Employed" required><option value="No">No</option><option value="Yes">Yes</option></select></label>
-                  <label>Property area<select name="Property_Area" required><option>Urban</option><option>Semiurban</option><option>Rural</option></select></label>
+                  <fieldset class="field-group"><legend>Gender</legend><div class="segmented" style="--segments:2"><label class="segment"><input type="radio" name="Gender" value="Male" checked required><span>Male</span></label><label class="segment"><input type="radio" name="Gender" value="Female" required><span>Female</span></label></div></fieldset>
+                  <fieldset class="field-group"><legend>Marital status</legend><div class="segmented" style="--segments:2"><label class="segment"><input type="radio" name="Married" value="Yes" checked required><span>Married</span></label><label class="segment"><input type="radio" name="Married" value="No" required><span>Not married</span></label></div></fieldset>
+                  <fieldset class="field-group"><legend>Dependents</legend><div class="segmented" style="--segments:4"><label class="segment"><input type="radio" name="Dependents" value="0" checked required><span>0</span></label><label class="segment"><input type="radio" name="Dependents" value="1" required><span>1</span></label><label class="segment"><input type="radio" name="Dependents" value="2" required><span>2</span></label><label class="segment"><input type="radio" name="Dependents" value="3" required><span>3+</span></label></div></fieldset>
+                  <fieldset class="field-group"><legend>Education</legend><div class="segmented" style="--segments:2"><label class="segment"><input type="radio" name="Education" value="Graduate" checked required><span>Graduate</span></label><label class="segment"><input type="radio" name="Education" value="Not Graduate" required><span>Not graduate</span></label></div></fieldset>
+                  <fieldset class="field-group"><legend>Self-employed</legend><div class="segmented" style="--segments:2"><label class="segment"><input type="radio" name="Self_Employed" value="No" checked required><span>No</span></label><label class="segment"><input type="radio" name="Self_Employed" value="Yes" required><span>Yes</span></label></div></fieldset>
+                  <fieldset class="field-group"><legend>Property area</legend><div class="segmented" style="--segments:3"><label class="segment"><input type="radio" name="Property_Area" value="Urban" checked required><span>Urban</span></label><label class="segment"><input type="radio" name="Property_Area" value="Semiurban" required><span>Semiurban</span></label><label class="segment"><input type="radio" name="Property_Area" value="Rural" required><span>Rural</span></label></div></fieldset>
                 </div>
               </div>
               <div class="form-section"><h3><span data-icon="wallet"></span> Financial details</h3>
@@ -66,10 +67,10 @@
                   <label>Co-applicant income<div class="input-unit"><input name="CoapplicantIncome" type="number" required min="0" max="1000000" step="any" value="1500"><span>/ mo</span></div></label>
                   <label>Loan amount<div class="input-unit"><input name="LoanAmount" type="number" required min="0.000001" max="100000" step="any" value="150"><span>× 1,000</span></div></label>
                   <label>Loan term<div class="input-unit"><input name="Loan_Amount_Term" type="number" required min="1" max="600" step="1" value="360"><span>months</span></div></label>
-                  <label class="wide">Credit history<select name="Credit_History" required><option value="1">1 — Recorded credit history</option><option value="0">0 — Not recorded / negative</option></select></label>
+                  <fieldset class="field-group wide"><legend>Credit history</legend><div class="segmented" style="--segments:2"><label class="segment"><input type="radio" name="Credit_History" value="1" checked required><span>Recorded / positive</span></label><label class="segment"><input type="radio" name="Credit_History" value="0" required><span>Not recorded / negative</span></label></div></fieldset>
                 </div>
               </div>
-              <div class="form-actions"><button type="button" class="subtle-button" id="reset-button"><span data-icon="reset"></span> Reset</button><button id="predict-button" type="submit" class="primary-button" disabled><span data-icon="play"></span> Evaluate scenario</button></div>
+              <div class="form-actions"><button type="button" class="subtle-button" id="reset-button"><span data-icon="reset"></span> Reset</button><button id="predict-button" type="submit" class="primary-button" disabled><span data-icon="play" class="predict-icon"></span><span class="predict-spinner" aria-hidden="true"></span><span id="predict-label">Evaluate scenario</span></button></div>
               <div id="form-error" class="form-error" role="alert" hidden></div>
             </form>
             <div class="right-column">
@@ -95,7 +96,7 @@
           </div>
         </section>
         <section id="insights" class="view" hidden>
-          <div class="page-heading"><div><p class="eyebrow">MODEL EVALUATION</p><h1>Behind the prediction.</h1><p>Performance on the notebook's original 80/20 split.</p></div></div>
+          <div class="page-heading"><div><h1>Model insights</h1><p>Performance on the notebook's original 80/20 split.</p></div></div>
           <div class="insight-metrics" id="insight-metrics"></div>
           <div class="insights-grid">
             <article class="card insight-card"><div class="card-heading"><div class="card-title-icon" data-icon="chart"></div><div><h2>Accuracy comparison</h2><p>Baseline, cross-validation and holdout</p></div></div><div id="accuracy-chart" class="bar-chart"></div><p class="help-text">Cross-validation is measured on the training set; holdout is the separate test set.</p></article>
@@ -105,13 +106,13 @@
           </div>
         </section>
         <section id="history" class="view" hidden>
-          <div class="page-heading"><div><p class="eyebrow">SCENARIO EXPLORATION</p><h1>Session history.</h1><p>Compare simulated predictions from this browser session.</p></div><button class="secondary-button" id="clear-history" type="button"><span data-icon="trash"></span> Clear session</button></div>
+          <div class="page-heading"><div><h1>Session history</h1><p>Compare simulated predictions from this browser session.</p></div><button class="secondary-button" id="clear-history" type="button"><span data-icon="trash"></span> Clear session</button></div>
           <article class="card history-card"><div class="card-heading"><div class="card-title-icon" data-icon="clock"></div><div><h2>Recent evaluations</h2><p>Not saved after a page refresh.</p></div></div><div id="history-list" class="history-list"></div></article>
         </section>
         <footer class="footer"><span>LoanLens <b>·</b> SVM research project</span><span id="runtime-info">Initializing inference</span></footer>
       </div>
     </main>
   </div>
-  <script type="module" src="/app.mjs"></script>
+  <script type="module" src="/app.mjs?v=2"></script>
 </body>
 </html>

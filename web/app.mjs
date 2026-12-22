@@ -39,14 +39,41 @@ const pct=n=>(n*100).toFixed(2)+"%";
 const sign=n=>(n>=0?"+":"")+n.toFixed(4);
 const getRow=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,numKeys.includes(k)?(v.trim()===""?NaN:Number(v)):v]));
 function summary(){const v=getRow();$("summary-income").innerHTML=number(v.ApplicantIncome+v.CoapplicantIncome)+" <small>/ mo</small>";$("summary-loan").innerHTML=number(v.LoanAmount)+" <small>× 1,000</small>";$("summary-term").innerHTML=number(v.Loan_Amount_Term/12)+" <small>years</small>"}
-function clearResult(){requestSequence++;$("result-body").innerHTML=emptyResult;renderIcons($("result-body"));$("form-error").hidden=true;$("predict-button").disabled=!model}
+function setBusy(busy){
+ const btn=$("predict-button");btn.disabled=busy||!model;btn.setAttribute("aria-busy",String(busy));$("predict-label").textContent=busy?"Evaluating…":"Evaluate scenario";
+ $("result-body").setAttribute("aria-busy",String(busy));
+}
+function clearResult(){
+ requestSequence++;if(!$("result-body").querySelector(".empty-result")){$("result-body").innerHTML=emptyResult;renderIcons($("result-body"))}
+ $("form-error").hidden=true;setBusy(false);
+}
 function setValues(values){for(const [k,v] of Object.entries(values))form.elements[k].value=String(v);clearResult();summary()}
 form.addEventListener("input",()=>{clearResult();summary()});
 $("sample-button").addEventListener("click",()=>{sampleIdx=(sampleIdx+1)%2;setValues(sampleIdx?sample2:initial)});
 $("reset-button").addEventListener("click",()=>{sampleIdx=0;setValues(initial)});
-$("theme-toggle").addEventListener("click",()=>{const dark=document.body.classList.toggle("dark");$("theme-toggle").querySelector("[data-icon]").dataset.icon=dark?"sun":"moon";renderIcons($("theme-toggle"));$("theme-toggle").setAttribute("aria-pressed",String(dark))});
+// Respect the device appearance until the user explicitly chooses a theme.
+const systemTheme=matchMedia("(prefers-color-scheme: dark)");
+let chosenTheme=null;
+try{chosenTheme=localStorage.getItem("loanlens-theme");if(!["dark","light"].includes(chosenTheme))chosenTheme=null}catch{}
+function applyTheme(){
+ const dark=chosenTheme ? chosenTheme==="dark" : systemTheme.matches;
+ document.body.classList.toggle("dark",dark);
+ $("theme-toggle").querySelector("[data-icon]").dataset.icon=dark?"sun":"moon";
+ renderIcons($("theme-toggle"));$("theme-toggle").setAttribute("aria-pressed",String(dark));
+ $("theme-toggle").setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");
+ document.querySelector('meta[name="theme-color"]').content=dark?"#101216":"#f4f5f8";
+}
+applyTheme();requestAnimationFrame(()=>document.body.classList.add("theme-ready"));
+systemTheme.addEventListener("change",()=>{if(!chosenTheme)applyTheme()});
+$("theme-toggle").addEventListener("click",()=>{chosenTheme=document.body.classList.contains("dark")?"light":"dark";try{localStorage.setItem("loanlens-theme",chosenTheme)}catch{}applyTheme()});
 const views={assessment:"Assessment",insights:"Model insights",history:"Session history"};
-function navigate(){const v=location.hash.slice(1);const view=Object.hasOwn(views,v)?v:"assessment";for(const key of Object.keys(views))$(key).hidden=key!==view;document.querySelectorAll("[data-view]").forEach(a=>{const active=a.dataset.view===view;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});$("breadcrumb").textContent=views[view];window.scrollTo({top:0,behavior:"instant"})}
+function navigate(){
+ const v=location.hash.slice(1),view=Object.hasOwn(views,v)?v:"assessment";
+ for(const key of Object.keys(views)){const el=$(key);el.hidden=key!==view;el.classList.remove("view-enter")}
+ requestAnimationFrame(()=>{if(!$(view).hidden)$(view).classList.add("view-enter")});
+ document.querySelectorAll("[data-view]").forEach(a=>{const active=a.dataset.view===view;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ $("breadcrumb").textContent=views[view];window.scrollTo({top:0,behavior:"instant"});
+}
 window.addEventListener("hashchange",navigate);
 
 function renderResult(result){
@@ -57,17 +84,17 @@ function renderResult(result){
   renderIcons($("result-body"));
 }
 function renderHistory(){
-  $("history-count").textContent=history.length;
+  $("history-count").textContent=history.length||"";
   $("clear-history").disabled=history.length===0;
   if(!history.length){$("history-list").innerHTML='<div class="history-empty"><span data-icon="clock"></span><h3>No evaluations yet</h3><p>Evaluate a scenario to start a temporary history.</p></div>';renderIcons($("history-list"));return}
-  $("history-list").innerHTML='<table class="history-table"><thead><tr><th scope="col">Evaluated at</th><th scope="col">Loan (× 1,000)</th><th scope="col">Term</th><th scope="col">Model class</th><th scope="col">Margin</th></tr></thead><tbody>'+history.map(x=>'<tr><td>'+x.time+'</td><td>'+number(x.loan)+'</td><td>'+number(x.term)+' mo</td><td><span class="class-pill '+(x.label==="Y"?"":"negative")+'">'+x.label+' · '+(x.label==="Y"?"Positive":"Negative")+'</span></td><td>'+sign(x.margin)+'</td></tr>').join("")+'</tbody></table>';
+  $("history-list").innerHTML='<table class="history-table"><thead><tr><th scope="col">Evaluated at</th><th scope="col">Loan (× 1,000)</th><th scope="col">Term</th><th scope="col">Model class</th><th scope="col">Margin</th></tr></thead><tbody>'+history.map(x=>'<tr><td data-label="Evaluated at">'+x.time+'</td><td data-label="Loan (× 1,000)">'+number(x.loan)+'</td><td data-label="Term">'+number(x.term)+' mo</td><td data-label="Model class"><span class="class-pill '+(x.label==="Y"?"":"negative")+'">'+x.label+' · '+(x.label==="Y"?"Positive":"Negative")+'</span></td><td data-label="Margin">'+sign(x.margin)+'</td></tr>').join("")+'</tbody></table>';
 }
 $("clear-history").addEventListener("click",()=>{history=[];renderHistory()});
 form.addEventListener("submit",async e=>{
  e.preventDefault();if(!model)return;
  const row=getRow(),sequence=++requestSequence;
  $("form-error").hidden=true;
- $("predict-button").disabled=true;
+ setBusy(true);
  try{
   validate(row,model);
   let result;
@@ -81,9 +108,9 @@ form.addEventListener("submit",async e=>{
   history.unshift({time:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}),loan:row.LoanAmount,term:row.Loan_Amount_Term,label:result.label,margin:result.margin});
   if(history.length>50)history.pop();
   renderHistory();
-  if(matchMedia("(max-width: 920px)").matches)$("result-body").scrollIntoView({behavior:"smooth",block:"center"});
+  if(matchMedia("(max-width: 920px)").matches)$("result-body").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"center"});
  }catch(err){if(sequence===requestSequence){$("form-error").textContent=err.message||"Prediction failed. Please try again.";$("form-error").hidden=false}}
- finally {if(sequence===requestSequence)$("predict-button").disabled=false}
+ finally {if(sequence===requestSequence)setBusy(false)}
 });
 function renderInsights(m){
  $("metric-accuracy").textContent=pct(m.accuracy);$("metric-train").textContent=number(m.trainRows);
@@ -101,7 +128,7 @@ async function init(){
   if(!res.ok)throw Error("Model unavailable");
   model=await res.json();renderInsights(model.metrics);
   $("model-status").textContent="Model loaded";
-  $("predict-button").disabled=false;
+  setBusy(false);
  }catch(err){$("model-status").textContent="Model unavailable";document.querySelector(".status-dot").style.background="#ff9567";$("form-error").textContent="The model could not be loaded. Please refresh and try again.";$("form-error").hidden=false}
 }
 init();
