@@ -57,11 +57,12 @@ let chosenTheme=null;
 try{chosenTheme=localStorage.getItem("loanlens-theme");if(!["dark","light"].includes(chosenTheme))chosenTheme=null}catch{}
 function applyTheme(){
  const dark=chosenTheme ? chosenTheme==="dark" : systemTheme.matches;
+ document.documentElement.classList.toggle("dark",dark);
  document.body.classList.toggle("dark",dark);
  $("theme-toggle").querySelector("[data-icon]").dataset.icon=dark?"sun":"moon";
  renderIcons($("theme-toggle"));$("theme-toggle").setAttribute("aria-pressed",String(dark));
  $("theme-toggle").setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");
- document.querySelector('meta[name="theme-color"]').content=dark?"#101216":"#f4f5f8";
+ document.querySelector('meta[name="theme-color"]').content=dark?"#000000":"#f4f5f8";
 }
 applyTheme();requestAnimationFrame(()=>document.body.classList.add("theme-ready"));
 systemTheme.addEventListener("change",()=>{if(!chosenTheme)applyTheme()});

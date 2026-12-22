@@ -5,8 +5,18 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="LoanLens is a research workspace for exploring a fitted SVM loan classification model.">
   <meta name="theme-color" content="#f4f5f8">
+  <script>
+    /* Apply the stored or system appearance before the first paint. */
+    (() => {
+      let preference;
+      try { preference = localStorage.getItem("loanlens-theme"); } catch {}
+      const dark = preference === "dark" || (preference !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
+      document.querySelector('meta[name="theme-color"]').content = dark ? "#000000" : "#f4f5f8";
+    })();
+  </script>
   <title>LoanLens — SVM Model Studio</title>
-  <link rel="stylesheet" href="/styles.css?v=2">
+  <link rel="stylesheet" href="/styles.css?v=3">
 </head>
 <body>
   <div class="shell">
@@ -113,6 +123,6 @@
       </div>
     </main>
   </div>
-  <script type="module" src="/app.mjs?v=2"></script>
+  <script type="module" src="/app.mjs?v=3"></script>
 </body>
 </html>
