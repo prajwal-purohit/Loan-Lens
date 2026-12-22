@@ -15,27 +15,26 @@
       document.querySelector('meta[name="theme-color"]').content = dark ? "#000000" : "#f4f5f8";
     })();
   </script>
-  <title>LoanLens — SVM Model Studio</title>
-  <link rel="stylesheet" href="/styles.css?v=3">
+  <title>LoanLens — Loan Prediction</title>
+  <link rel="stylesheet" href="/styles.css?v=4">
 </head>
 <body>
   <div class="shell">
     <aside class="sidebar" aria-label="Main navigation">
       <a class="brand" href="#assessment" aria-label="LoanLens home">
         <span class="logo"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9 24V12l9-5 9 5v12l-9 5-9-5Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 9 5 9-5M18 17v12M13.5 9.5l9 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-        <span><strong>Loan<span>Lens</span></strong><small>Model studio</small></span>
+        <span><strong>Loan<span>Lens</span></strong><small>Loan simulator</small></span>
       </a>
       <div class="nav-section">Workspace</div>
       <nav aria-label="Workspace tabs">
-        <a class="nav-item active" data-view="assessment" href="#assessment"><span class="nav-icon" data-icon="grid"></span>Assessment</a>
-        <a class="nav-item" data-view="insights" href="#insights"><span class="nav-icon" data-icon="chart"></span>Model insights</a>
+        <a class="nav-item active" data-view="assessment" href="#assessment"><span class="nav-icon" data-icon="grid"></span>Prediction</a>
+        <a class="nav-item" data-view="insights" href="#insights"><span class="nav-icon" data-icon="chart"></span>Model details</a>
         <a class="nav-item" data-view="history" href="#history"><span class="nav-icon" data-icon="clock"></span>Session history<span id="history-count" class="nav-count">0</span></a>
       </nav>
       <div class="sidebar-bottom">
         <div class="model-card">
-          <div class="small-label">Active model</div>
-          <div class="model-name"><span class="model-symbol" data-icon="layers"></span><div><strong>Support Vector Machine</strong><small>RBF classifier · v1.0</small></div></div>
-          <div class="status"><span class="status-dot"></span><span id="model-status">Loading model</span></div>
+          <div class="model-name"><span class="model-symbol" data-icon="shield"></span><div><strong>Prediction demo</strong><small>Explore hypothetical scenarios</small></div></div>
+          <div class="status"><span class="status-dot"></span><span id="model-status">Getting ready…</span></div>
         </div>
         <p class="side-note"><span data-icon="shield"></span> Research environment</p>
       </div>
@@ -43,25 +42,19 @@
     <main>
       <header class="topbar">
         <a class="mobile-brand" href="#assessment" aria-label="LoanLens home"><span class="mobile-mark"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9 24V12l9-5 9 5v12l-9 5-9-5Z M9 12l9 5 9-5M18 17v12" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Loan<span>Lens</span></a>
-        <div class="breadcrumb"><span>Workspace</span><span class="slash">/</span><strong id="breadcrumb">Assessment</strong></div>
+        <div class="breadcrumb"><span>Workspace</span><span class="slash">/</span><strong id="breadcrumb">Prediction</strong></div>
         <div class="top-meta"><span class="demo-tag"><span data-icon="flask"></span> Research demo</span><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false" title="Switch color theme"><span data-icon="moon"></span></button></div>
       </header>
       <div class="main-content">
         <section id="assessment" class="view">
           <div class="page-heading">
-            <div><h1>Loan assessment</h1><p>Explore the trained SVM with a simulated application.</p></div>
+            <div><h1>Loan prediction</h1><p>Enter hypothetical details to explore a simulated loan outcome.</p></div>
             <button id="sample-button" class="secondary-button" type="button"><span data-icon="reset"></span> Load sample</button>
-          </div>
-          <div class="metric-grid">
-            <article class="metric-card"><div class="metric-title"><span>Test accuracy</span><span class="metric-icon" data-icon="target"></span></div><div class="metric-value" id="metric-accuracy">—</div><p>Held-out test set</p></article>
-            <article class="metric-card"><div class="metric-title"><span>Training samples</span><span class="metric-icon" data-icon="database"></span></div><div class="metric-value" id="metric-train">—</div><p>80% training split</p></article>
-            <article class="metric-card"><div class="metric-title"><span>Model inputs</span><span class="metric-icon" data-icon="sliders"></span></div><div class="metric-value">11 <span class="metric-unit">features</span></div><p>16 after preprocessing</p></article>
-            <article class="metric-card"><div class="metric-title"><span>Model kernel</span><span class="metric-icon" data-icon="layers"></span></div><div class="metric-value">RBF</div><p>SVC · C = 100</p></article>
           </div>
           <div class="workbench">
             <form class="card form-card" id="application-form">
-              <div class="card-heading"><div class="card-title-icon" data-icon="clipboard"></div><div><h2>Application details</h2><p>Enter values in the original training dataset's units.</p></div></div>
-              <div class="form-section"><h3><span data-icon="user"></span> Applicant profile</h3>
+              <div class="card-heading"><div class="card-title-icon" data-icon="clipboard"></div><div><h2>Application details</h2><p>Use the same currency for income and loan amount.</p></div></div>
+              <div class="form-section"><h3><span data-icon="user"></span> Personal details</h3>
                 <div class="fields">
                   <fieldset class="field-group"><legend>Gender</legend><div class="segmented" style="--segments:2"><label class="segment"><input type="radio" name="Gender" value="Male" checked required><span>Male</span></label><label class="segment"><input type="radio" name="Gender" value="Female" required><span>Female</span></label></div></fieldset>
                   <fieldset class="field-group"><legend>Marital status</legend><div class="segmented" style="--segments:2"><label class="segment"><input type="radio" name="Married" value="Yes" checked required><span>Married</span></label><label class="segment"><input type="radio" name="Married" value="No" required><span>Not married</span></label></div></fieldset>
@@ -73,56 +66,63 @@
               </div>
               <div class="form-section"><h3><span data-icon="wallet"></span> Financial details</h3>
                 <div class="fields">
-                  <label>Applicant income<div class="input-unit"><input name="ApplicantIncome" type="number" required min="0" max="1000000" step="any" value="5500"><span>/ mo</span></div></label>
-                  <label>Co-applicant income<div class="input-unit"><input name="CoapplicantIncome" type="number" required min="0" max="1000000" step="any" value="1500"><span>/ mo</span></div></label>
-                  <label>Loan amount<div class="input-unit"><input name="LoanAmount" type="number" required min="0.000001" max="100000" step="any" value="150"><span>× 1,000</span></div></label>
+                  <label>Your monthly income<div class="input-unit"><input name="ApplicantIncome" type="number" required min="0" max="1000000" step="any" value="5500"><span>/ mo</span></div></label>
+                  <label>Co-applicant monthly income<div class="input-unit"><input name="CoapplicantIncome" type="number" required min="0" max="1000000" step="any" value="1500"><span>/ mo</span></div></label>
+                  <label>Loan amount<div class="input-unit"><input name="LoanAmount" type="number" required min="0.001" max="100000000" step="any" value="150000"><span>total</span></div></label>
                   <label>Loan term<div class="input-unit"><input name="Loan_Amount_Term" type="number" required min="1" max="600" step="1" value="360"><span>months</span></div></label>
                   <fieldset class="field-group wide"><legend>Credit history</legend><div class="segmented" style="--segments:2"><label class="segment"><input type="radio" name="Credit_History" value="1" checked required><span>Recorded / positive</span></label><label class="segment"><input type="radio" name="Credit_History" value="0" required><span>Not recorded / negative</span></label></div></fieldset>
                 </div>
               </div>
-              <div class="form-actions"><button type="button" class="subtle-button" id="reset-button"><span data-icon="reset"></span> Reset</button><button id="predict-button" type="submit" class="primary-button" disabled><span data-icon="play" class="predict-icon"></span><span class="predict-spinner" aria-hidden="true"></span><span id="predict-label">Evaluate scenario</span></button></div>
+              <div class="form-actions"><button type="button" class="subtle-button" id="reset-button"><span data-icon="reset"></span> Reset</button><button id="predict-button" type="submit" class="primary-button" disabled><span data-icon="play" class="predict-icon"></span><span class="predict-spinner" aria-hidden="true"></span><span id="predict-label">Get prediction</span></button></div>
               <div id="form-error" class="form-error" role="alert" hidden></div>
             </form>
             <div class="right-column">
               <article class="card result-card" aria-live="polite">
-                <div class="card-heading"><div class="card-title-icon" data-icon="activity"></div><div><h2>Model prediction</h2><p>Binary classification output</p></div></div>
+                <div class="card-heading"><div class="card-title-icon" data-icon="activity"></div><div><h2>Your prediction</h2><p>Simulated loan outcome</p></div></div>
                 <div id="result-body" class="result-body">
                   <div class="empty-result">
                     <div class="result-orbit"><span data-icon="scan"></span></div>
-                    <h3>Ready when you are</h3>
-                    <p>Evaluate a sample application to see the predicted class and model decision margin.</p>
+                    <h3>See your prediction here</h3>
+                    <p>Complete the details and select Get prediction to see the simulated outcome.</p>
                   </div>
                 </div>
-                <div class="prediction-footer"><span data-icon="info"></span><p>Model output is a simulation, not a lending decision. This SVM does not provide calibrated probabilities.</p></div>
+                <div class="prediction-footer"><span data-icon="info"></span><p>For demonstration only. This is not a bank decision or a guarantee of loan approval.</p></div>
               </article>
               <article class="card summary-card">
-                <div class="summary-title"><h2>Scenario summary</h2><span data-icon="sliders"></span></div>
+                <div class="summary-title"><h2>Your loan summary</h2><span data-icon="sliders"></span></div>
                 <div class="summary-row"><span>Combined income</span><strong id="summary-income">7,000 <small>/ mo</small></strong></div>
-                <div class="summary-row"><span>Loan amount</span><strong id="summary-loan">150 <small>× 1,000</small></strong></div>
+                <div class="summary-row"><span>Loan amount</span><strong id="summary-loan">150,000 <small>total</small></strong></div>
                 <div class="summary-row"><span>Term</span><strong id="summary-term">30 <small>years</small></strong></div>
               </article>
-              <div class="ethics-note"><span data-icon="shield"></span><div><strong>Research use only</strong><p>Gender and marital status are retained to reproduce the original model. Do not use this model for real credit decisions.</p></div></div>
+              <div class="ethics-note"><span data-icon="shield"></span><div><strong>Research use only</strong><p>Use fictional information only. The model is not intended for real lending decisions.</p></div></div>
             </div>
           </div>
         </section>
         <section id="insights" class="view" hidden>
-          <div class="page-heading"><div><h1>Model insights</h1><p>Performance on the notebook's original 80/20 split.</p></div></div>
+          <div class="page-heading"><div><h1>Model details</h1><p>Explore the algorithm, training data, evaluation metrics and limitations.</p></div><a class="secondary-button" href="#assessment"><span data-icon="arrow"></span> Back to prediction</a></div>
+          <article class="card model-overview">
+            <div class="model-overview-head"><div class="card-title-icon" data-icon="layers"></div><div><h2>Support Vector Machine (SVM)</h2><p>Binary classification · fitted RBF kernel · research model v1.0</p></div></div>
+            <div class="model-specs" id="model-specs" aria-live="polite">
+              <div><span>Training data</span><strong>—</strong></div><div><span>Test data</span><strong>—</strong></div><div><span>Raw features</span><strong>11</strong></div><div><span>Kernel</span><strong>RBF</strong></div>
+            </div>
+          </article>
           <div class="insight-metrics" id="insight-metrics"></div>
           <div class="insights-grid">
             <article class="card insight-card"><div class="card-heading"><div class="card-title-icon" data-icon="chart"></div><div><h2>Accuracy comparison</h2><p>Baseline, cross-validation and holdout</p></div></div><div id="accuracy-chart" class="bar-chart"></div><p class="help-text">Cross-validation is measured on the training set; holdout is the separate test set.</p></article>
             <article class="card insight-card"><div class="card-heading"><div class="card-title-icon" data-icon="grid"></div><div><h2>Confusion matrix</h2><p>123 held-out examples</p></div></div><div id="confusion"></div><p class="help-text">Rows are actual labels. Columns are model predictions.</p></article>
             <article class="card insight-card"><div class="card-heading"><div class="card-title-icon" data-icon="layers"></div><div><h2>Inference pipeline</h2><p>Original fitted transformations</p></div></div><ol class="pipeline"><li><span>11 raw features</span><small>Validate numeric and categorical fields</small></li><li><span>16 transformed features</span><small>Imputation, one-hot encoding, scaling, ordinal encoding, term in years</small></li><li><span>RBF SVM</span><small>222 support vectors · C = 100 · gamma = scale</small></li><li><span>Predicted class</span><small>Y or N · signed decision margin</small></li></ol></article>
             <article class="card insight-card"><div class="card-heading"><div class="card-title-icon" data-icon="shield"></div><div><h2>Model limitations</h2><p>Responsible interpretation</p></div></div><ul class="limitations"><li>Small historical dataset, 614 rows.</li><li>Accuracy is not a guarantee of future performance.</li><li>Gender and marital status are present in the supplied model; fairness has not been audited.</li><li>Positive and negative labels are historical classifications, not bank approval guarantees.</li><li>No calibrated probability, affordability check, regulatory assessment, or human underwriting is included.</li></ul></article>
+            <article class="card insight-card latest-technical"><div class="card-heading"><div class="card-title-icon" data-icon="activity"></div><div><h2>Latest prediction — technical details</h2><p>Raw classifier output for the last completed simulation</p></div></div><div id="latest-technical" class="technical-result"><p class="help-text">Run a prediction to see its raw class label and signed decision margin.</p></div></article>
           </div>
         </section>
         <section id="history" class="view" hidden>
-          <div class="page-heading"><div><h1>Session history</h1><p>Compare simulated predictions from this browser session.</p></div><button class="secondary-button" id="clear-history" type="button"><span data-icon="trash"></span> Clear session</button></div>
-          <article class="card history-card"><div class="card-heading"><div class="card-title-icon" data-icon="clock"></div><div><h2>Recent evaluations</h2><p>Not saved after a page refresh.</p></div></div><div id="history-list" class="history-list"></div></article>
+          <div class="page-heading"><div><h1>Session history</h1><p>Review the predictions you tried in this browser session.</p></div><button class="secondary-button" id="clear-history" type="button"><span data-icon="trash"></span> Clear session</button></div>
+          <article class="card history-card"><div class="card-heading"><div class="card-title-icon" data-icon="clock"></div><div><h2>Recent predictions</h2><p>Not saved after a page refresh.</p></div></div><div id="history-list" class="history-list"></div></article>
         </section>
-        <footer class="footer"><span>LoanLens <b>·</b> SVM research project</span><span id="runtime-info">Initializing inference</span></footer>
+        <footer class="footer"><span>LoanLens <b>·</b> Research demo</span><span id="runtime-info">Initializing inference</span></footer>
       </div>
     </main>
   </div>
-  <script type="module" src="/app.mjs?v=3"></script>
+  <script type="module" src="/app.mjs?v=4"></script>
 </body>
 </html>
